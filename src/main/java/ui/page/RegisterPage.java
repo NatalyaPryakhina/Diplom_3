@@ -1,10 +1,12 @@
 package ui.page;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import ui.factory.Config;
+import java.time.Duration;
 
 public class RegisterPage {
     private final WebDriver driver;
@@ -19,13 +21,15 @@ public class RegisterPage {
 
     public RegisterPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, 10);
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    @Step("Открыть страницу регистрации")
     public void open() {
         driver.get(Config.BASE_URL + "/register");
     }
 
+    @Step("Заполнить форму регистрации и нажать кнопку (Имя: {name}, Email: {email})")
     public void register(String name, String email, String password) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(nameInput)).sendKeys(name);
         wait.until(ExpectedConditions.visibilityOfElementLocated(emailInput)).sendKeys(email);
@@ -33,6 +37,7 @@ public class RegisterPage {
         wait.until(ExpectedConditions.elementToBeClickable(registerButton)).click();
     }
 
+    @Step("Кликнуть по ссылке 'Войти' на странице регистрации")
     public void clickLoginLink() {
         wait.until(ExpectedConditions.elementToBeClickable(loginLink)).click();
     }
@@ -41,4 +46,3 @@ public class RegisterPage {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(passwordError)).isDisplayed();
     }
 }
-

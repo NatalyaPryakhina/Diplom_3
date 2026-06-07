@@ -1,17 +1,18 @@
 package ui.page;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import ui.factory.Config;
+import java.time.Duration;
 
 public class MainPage {
     private final WebDriver driver;
     private final WebDriverWait wait;
 
     private final By loginAccountButton = By.xpath(".//button[text()='Войти в аккаунт']");
-
     private final By personalAccountButton = By.xpath(".//p[text()='Личный Кабинет']");
     private final By constructorButton = By.xpath(".//*[contains(text(),'Конструктор')]");
 
@@ -21,33 +22,40 @@ public class MainPage {
 
     public MainPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, 10);
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    @Step("Открыть главную страницу")
     public void open() {
         driver.get(Config.BASE_URL + "/");
     }
 
+    @Step("Кликнуть по кнопке 'Войти в аккаунт' на главной странице")
     public void clickLoginAccountButton() {
         wait.until(ExpectedConditions.elementToBeClickable(loginAccountButton)).click();
     }
 
+    @Step("Кликнуть по кнопке 'Личный Кабинет' в шапке")
     public void clickPersonalAccountButton() {
         wait.until(ExpectedConditions.elementToBeClickable(personalAccountButton)).click();
     }
 
+    @Step("Перейти на вкладку 'Булки'")
     public void clickBunTab() {
         wait.until(ExpectedConditions.elementToBeClickable(bunTab)).click();
     }
 
+    @Step("Перейти на вкладку 'Соусы'")
     public void clickSauceTab() {
         wait.until(ExpectedConditions.elementToBeClickable(sauceTab)).click();
     }
 
+    @Step("Перейти на вкладку 'Начинки'")
     public void clickFillingTab() {
         wait.until(ExpectedConditions.elementToBeClickable(fillingTab)).click();
     }
 
+    @Step("Кликнуть по кнопке 'Конструктор' в шапке")
     public void clickConstructorButton() {
         wait.until(ExpectedConditions.elementToBeClickable(constructorButton)).click();
     }

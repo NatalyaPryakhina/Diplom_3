@@ -1,6 +1,9 @@
 package ui;
 
+import api.client.UserClient;
+import api.model.User;
 import io.qameta.allure.junit4.DisplayName;
+import io.restassured.response.Response;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -12,42 +15,56 @@ import ui.page.ForgotPasswordPage;
 import ui.page.MainPage;
 import ui.page.LoginPage;
 import ui.page.RegisterPage;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;
 
 @RunWith(Parameterized.class)
 public class LoginUiTest {
-    private final String browserName;
     private WebDriver driver;
+    private UserClient userClient;
+    private User testUser;
+    private String accessToken;
 
-    private final String testEmail = "natalya_ui_test@yandex.ru";
-    private final String testPassword = "password123";
 
-    public LoginUiTest(String browserName) {
-        this.browserName = browserName;
+    private final String browser;
+
+
+    public LoginUiTest(String browser) {
+        this.browser = browser;
     }
 
+
     @Parameterized.Parameters(name = "Браузер: {0}")
-    public static Collection<Object[]> getBrowsers() {
-        return Arrays.asList(new Object[][]{
-                {"chrome"},
-                {"yandex"}
-        });
+    public static Collection<Object[]> getTestData() {
+        return BrowserDriverFactory.getBrowsersList();
     }
 
     @Before
     public void setUp() {
-        driver = BrowserDriverFactory.getDriver(browserName);
-        driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
 
+        System.setProperty("browser", browser);
+
+        driver = BrowserDriverFactory.getDriver();
+        driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
         driver.manage().deleteAllCookies();
+
+        userClient = new UserClient();
+        String uniqueId = String.valueOf(System.currentTimeMillis());
+        testUser = new User("ui_login_" + uniqueId + "@yandex.ru", "pass1234", "Natalya");
+
+        Response response = userClient.createUser(testUser);
+        if (response.statusCode() == 200) {
+            accessToken = response.path("accessToken");
+        }
     }
 
     @After
     public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+
+        BrowserDriverFactory.closeDriver();
+
+        if (accessToken != null && !accessToken.isEmpty()) {
+            userClient.deleteUser(accessToken);
         }
     }
 
@@ -59,7 +76,7 @@ public class LoginUiTest {
 
         mainPage.open();
         mainPage.clickLoginAccountButton();
-        loginPage.login(testEmail, testPassword);
+        loginPage.login(testUser.getEmail(), testUser.getPassword());
 
         org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
@@ -71,8 +88,8 @@ public class LoginUiTest {
         LoginPage loginPage = new LoginPage(driver);
 
         mainPage.open();
-        mainPage.clickPersonalAccountButton(); // Метод клика по Личному Кабинету
-        loginPage.login(testEmail, testPassword);
+        mainPage.clickPersonalAccountButton();
+        loginPage.login(testUser.getEmail(), testUser.getPassword());
 
         org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
@@ -84,11 +101,11 @@ public class LoginUiTest {
         LoginPage loginPage = new LoginPage(driver);
         MainPage mainPage = new MainPage(driver);
 
-        registerPage.open(); // Или переход с главной, если нет прямого URL
-        registerPage.clickLoginLink(); // Метод клика по ссылке "Войти"
-        loginPage.login(testEmail, testPassword);
+        registerPage.open();
+        registerPage.clickLoginLink();
+        loginPage.login(testUser.getEmail(), testUser.getPassword());
 
-        org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
+        org.junit.Assert.assertTrue("Должна быть active вкладка конструктора", mainPage.isBunTabActive());
     }
 
     @Test
@@ -98,9 +115,9 @@ public class LoginUiTest {
         LoginPage loginPage = new LoginPage(driver);
         MainPage mainPage = new MainPage(driver);
 
-        forgotPasswordPage.open(); // Или переход через страницу логина
-        forgotPasswordPage.clickLoginLink(); // Метод клика по ссылке "Войти"
-        loginPage.login(testEmail, testPassword);
+        forgotPasswordPage.open();
+        forgotPasswordPage.clickLoginLink();
+        loginPage.login(testUser.getEmail(), testUser.getPassword());
 
         org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
