@@ -17,6 +17,7 @@ import ui.page.LoginPage;
 import ui.page.RegisterPage;
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
 public class LoginUiTest {
@@ -25,14 +26,11 @@ public class LoginUiTest {
     private User testUser;
     private String accessToken;
 
-
     private final String browser;
-
 
     public LoginUiTest(String browser) {
         this.browser = browser;
     }
-
 
     @Parameterized.Parameters(name = "Браузер: {0}")
     public static Collection<Object[]> getTestData() {
@@ -41,7 +39,6 @@ public class LoginUiTest {
 
     @Before
     public void setUp() {
-
         System.setProperty("browser", browser);
 
         driver = BrowserDriverFactory.getDriver();
@@ -60,7 +57,6 @@ public class LoginUiTest {
 
     @After
     public void tearDown() {
-
         BrowserDriverFactory.closeDriver();
 
         if (accessToken != null && !accessToken.isEmpty()) {
@@ -78,7 +74,8 @@ public class LoginUiTest {
         mainPage.clickLoginAccountButton();
         loginPage.login(testUser.getEmail(), testUser.getPassword());
 
-        org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
+
+        assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
 
     @Test
@@ -91,7 +88,8 @@ public class LoginUiTest {
         mainPage.clickPersonalAccountButton();
         loginPage.login(testUser.getEmail(), testUser.getPassword());
 
-        org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
+
+        assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
 
     @Test
@@ -105,7 +103,8 @@ public class LoginUiTest {
         registerPage.clickLoginLink();
         loginPage.login(testUser.getEmail(), testUser.getPassword());
 
-        org.junit.Assert.assertTrue("Должна быть active вкладка конструктора", mainPage.isBunTabActive());
+
+        assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
 
     @Test
@@ -119,6 +118,7 @@ public class LoginUiTest {
         forgotPasswordPage.clickLoginLink();
         loginPage.login(testUser.getEmail(), testUser.getPassword());
 
-        org.junit.Assert.assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
+
+        assertTrue("Должна быть активна вкладка конструктора", mainPage.isBunTabActive());
     }
 }

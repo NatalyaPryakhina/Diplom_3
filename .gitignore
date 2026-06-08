@@ -41,3 +41,7 @@ build/
 *.iml
 out/
 target/
+.allure/
+allure-results/
+allure-report/
+target/

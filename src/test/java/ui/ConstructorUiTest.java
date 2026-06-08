@@ -3,7 +3,6 @@ package ui;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
 import org.junit.After;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,19 +11,17 @@ import org.openqa.selenium.WebDriver;
 import ui.factory.BrowserDriverFactory;
 import ui.page.MainPage;
 import java.util.Collection;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
 public class ConstructorUiTest {
     private WebDriver driver;
 
-
     private final String browser;
-
 
     public ConstructorUiTest(String browser) {
         this.browser = browser;
     }
-
 
     @Parameterized.Parameters(name = "Браузер: {0}")
     public static Collection<Object[]> getTestData() {
@@ -33,7 +30,6 @@ public class ConstructorUiTest {
 
     @Before
     public void setUp() {
-
         System.setProperty("browser", browser);
 
         driver = BrowserDriverFactory.getDriver();
@@ -43,7 +39,6 @@ public class ConstructorUiTest {
 
     @After
     public void tearDown() {
-
         BrowserDriverFactory.closeDriver();
     }
 
@@ -55,7 +50,8 @@ public class ConstructorUiTest {
         mainPage.open();
 
         mainPage.clickSauceTab();
-        Assert.assertTrue("Раздел Соусы должен выделиться как активный", mainPage.isSauceTabActive());
+
+        assertTrue("Раздел Соусы должен выделиться как активный", mainPage.isSauceTabActive());
     }
 
     @Test
@@ -66,7 +62,8 @@ public class ConstructorUiTest {
         mainPage.open();
 
         mainPage.clickFillingTab();
-        Assert.assertTrue("Раздел Начинки должен выделиться как активный", mainPage.isFillingTabActive());
+
+        assertTrue("Раздел Начинки должен выделиться как активный", mainPage.isFillingTabActive());
     }
 
     @Test
@@ -78,6 +75,7 @@ public class ConstructorUiTest {
 
         mainPage.clickSauceTab();
         mainPage.clickBunTab();
-        Assert.assertTrue("Раздел Булки должен снова стать активным", mainPage.isBunTabActive());
+
+        assertTrue("Раздел Булки должен снова стать активным", mainPage.isBunTabActive());
     }
 }

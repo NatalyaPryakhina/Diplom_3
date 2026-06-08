@@ -15,6 +15,7 @@ import ui.page.LoginPage;
 import ui.page.RegisterPage;
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
 public class RegisterUiTest {
@@ -22,14 +23,11 @@ public class RegisterUiTest {
     private UserClient userClient;
     private String accessToken;
 
-
     private final String browser;
-
 
     public RegisterUiTest(String browser) {
         this.browser = browser;
     }
-
 
     @Parameterized.Parameters(name = "Браузер: {0}")
     public static Collection<Object[]> getTestData() {
@@ -38,7 +36,6 @@ public class RegisterUiTest {
 
     @Before
     public void setUp() {
-
         System.setProperty("browser", browser);
 
         driver = BrowserDriverFactory.getDriver();
@@ -50,7 +47,6 @@ public class RegisterUiTest {
 
     @After
     public void tearDown() {
-
         BrowserDriverFactory.closeDriver();
 
         if (accessToken != null && !accessToken.isEmpty()) {
@@ -77,7 +73,8 @@ public class RegisterUiTest {
             accessToken = loginResponse.path("accessToken");
         }
 
-        Assert.assertTrue("После успешной регистрации должна отображаться кнопка Войти",
+
+        assertTrue("После успешной регистрации должна отображаться кнопка Войти",
                 loginPage.isLoginButtonVisible());
     }
 
@@ -91,7 +88,8 @@ public class RegisterUiTest {
         String uniqueEmail = "ui_user_err_" + System.currentTimeMillis() + "@yandex.ru";
         registerPage.register("Natalya", uniqueEmail, "12345");
 
-        Assert.assertTrue("Должна отображаться ошибка некорректного пароля",
+
+        assertTrue("Должна отображаться ошибка некорректного пароля",
                 registerPage.isPasswordErrorDisplayed());
     }
 }
